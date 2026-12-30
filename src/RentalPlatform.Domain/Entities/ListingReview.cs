@@ -21,27 +21,27 @@ public class ListingReview
     {
         if (!Enum.IsDefined(decision))
         {
-            throw new DomainException("Invalid decision.");
+            throw new DomainValidationException("Invalid decision.");
         }
 
         if (decision is ReviewDecision.Rejected && string.IsNullOrWhiteSpace(comment))
         {
-            throw new DomainException("A rejection comment is required.");
+            throw new DomainValidationException("A rejection comment is required.");
         }
 
         if (reviewedAt == default)
         {
-            throw new DomainException("Reviewed time must be specified.");
+            throw new DomainValidationException("Reviewed time must be specified.");
         }
 
         if (listingId <= 0)
         {
-            throw new DomainException("Listing Id must be greater than zero.");
+            throw new DomainValidationException("Listing Id must be greater than zero.");
         }
 
         if (reviewedByAdminId <= 0)
         {
-            throw new DomainException("Admin Id must be greater than zero.");
+            throw new DomainValidationException("Admin Id must be greater than zero.");
         }
 
         Decision = decision;
