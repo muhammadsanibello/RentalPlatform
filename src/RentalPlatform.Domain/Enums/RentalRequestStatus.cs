@@ -5,5 +5,6 @@ public enum RentalRequestStatus
     Approved = 2,
     Rejected = 3,
     Withdrawn = 4,
-    Expired = 5
+    Expired = 5,
+    Cancelled = 6
 }
