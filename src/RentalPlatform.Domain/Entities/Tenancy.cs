@@ -15,14 +15,19 @@ public class Tenancy
 
     public void Activate(DateOnly activationDate)
     {
+        if (activationDate == default)
+        {
+            throw new DomainValidationException("Activation date must be specified.");
+        }
+
         if (Status is not TenancyStatus.Upcoming)
         {
-            throw new DomainException("Only Upcoming tenancies can be activated.");
+            throw new DomainConflictException("Only Upcoming tenancies can be activated.");
         }
 
         if (activationDate < StartDate)
         {
-            throw new DomainException("A tenancy cannot be activated before its start date.");
+            throw new DomainConflictException("A tenancy cannot be activated before its start date.");
         }
 
         Status = TenancyStatus.Active;
@@ -30,14 +35,19 @@ public class Tenancy
 
     public void Complete(DateOnly completionDate)
     {
+        if (completionDate == default)
+        {
+            throw new DomainValidationException("Completion date must be specified.");
+        }
+
         if (Status is not TenancyStatus.Active)
         {
-            throw new DomainException("Only active tenancies can be completed.");
+            throw new DomainConflictException("Only active tenancies can be completed.");
         }
 
         if (completionDate < EndDate)
         {
-            throw new DomainException("A tenancy cannot be completed before its expiration date.");
+            throw new DomainConflictException("A tenancy cannot be completed before its expiration date.");
         }
 
         Status = TenancyStatus.Completed;
@@ -45,14 +55,14 @@ public class Tenancy
 
     public void Terminate(DateTime terminatedAt)
     {
-        if ((Status is not TenancyStatus.Upcoming) && (Status is not TenancyStatus.Active))
-        {
-            throw new DomainException("Only upcoming or active tenancies can be terminated.");
-        }
-
         if (terminatedAt == default)
         {
-            throw new DomainException("Termination time must be specified.");
+            throw new DomainValidationException("Termination time must be specified.");
+        }
+
+        if ((Status is not TenancyStatus.Upcoming) && (Status is not TenancyStatus.Active))
+        {
+            throw new DomainConflictException("Only upcoming or active tenancies can be terminated.");
         }
 
         Status = TenancyStatus.Terminated;
@@ -66,22 +76,22 @@ public class Tenancy
     {
         if (rentalRequestId <= 0)
         {
-            throw new DomainException("Rental request Id must be greater than zero.");
+            throw new DomainValidationException("Rental request Id must be greater than zero.");
         }
 
         if (startDate == default)
         {
-            throw new DomainException("Tenancy start date must be specified.");
+            throw new DomainValidationException("Tenancy start date must be specified.");
         }
 
         if (rentalAmount <= 0)
         {
-            throw new DomainException("Rental Amount must be greater than zero.");
+            throw new DomainValidationException("Rental Amount must be greater than zero.");
         }
 
         if (!Enum.IsDefined(duration))
         {
-            throw new DomainException("Invalid rent duration.");
+            throw new DomainValidationException("Invalid rent duration.");
         }
 
         RentalRequestId = rentalRequestId;
