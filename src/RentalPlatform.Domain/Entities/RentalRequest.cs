@@ -19,19 +19,29 @@ public class RentalRequest
 
     private void EnsureCanBeResolved(DateTime resolvedAt, string operation)
     {
+        if (resolvedAt == default)
+        {
+            throw new DomainValidationException("Resolved date must be specified.");
+        }
+
+        if (string.IsNullOrWhiteSpace(operation))
+        {
+            throw new DomainValidationException("Operation name is required.");
+        }
+
         if (Status is not RentalRequestStatus.Pending)
         {
-            throw new DomainException($"Only pending rental requests can be {operation}.");
+            throw new DomainConflictException($"Only pending rental requests can be {operation}.");
         }
 
         if (resolvedAt < SubmittedAt)
         {
-            throw new DomainException("A rental request cannot be resolved before it was submitted.");
+            throw new DomainConflictException("A rental request cannot be resolved before it was submitted.");
         }
 
         if (resolvedAt >= ExpiresAt)
         {
-            throw new DomainException($"An expired rental request cannot be {operation}.");
+            throw new DomainConflictException($"An expired rental request cannot be {operation}.");
         }
     }
 
@@ -61,22 +71,35 @@ public class RentalRequest
 
     public void Expire(DateTime resolvedAt)
     {
+        if (resolvedAt == default)
+        {
+            throw new DomainValidationException("Resolved date must be specified.");
+        }
+
         if (Status is not RentalRequestStatus.Pending)
         {
-            throw new DomainException("Only pending rental requests can expire.");
+            throw new DomainConflictException("Only pending rental requests can expire.");
         }
 
         if (resolvedAt < SubmittedAt)
         {
-            throw new DomainException("A rental request cannot be resolved before it was submitted.");
+            throw new DomainConflictException("A rental request cannot be resolved before it was submitted.");
         }
 
         if (resolvedAt < ExpiresAt)
         {
-            throw new DomainException("The rental request has not yet reached its expiration time.");
+            throw new DomainConflictException("The rental request has not yet reached its expiration time.");
         }
 
         Status = RentalRequestStatus.Expired;
+        ResolvedAt = resolvedAt;
+    }
+
+    public void Cancel(DateTime resolvedAt)
+    {
+        EnsureCanBeResolved(resolvedAt, "cancelled.");
+
+        Status = RentalRequestStatus.Cancelled;
         ResolvedAt = resolvedAt;
     }
 
@@ -87,23 +110,23 @@ public class RentalRequest
     {
         if (tenantId <= 0)
         {
-            throw new DomainException("Tenant Id must be greater than zero.");
+            throw new DomainValidationException("Tenant Id must be greater than zero.");
         }
 
         if (listingId <= 0)
         {
-            throw new DomainException("Listing Id must be greater than zero.");
+            throw new DomainValidationException("Listing Id must be greater than zero.");
         }
 
         if (submittedAt == default)
         {
-            throw new DomainException("The submission time must be specified.");
+            throw new DomainValidationException("The submission time must be specified.");
         }
 
         TenantId = tenantId;
         ListingId = listingId;
         SubmittedAt = submittedAt;
-        ExpiresAt = SubmittedAt.AddDays(5);
+        ExpiresAt = SubmittedAt.AddDays(3);
     }
 
     // Provide the controlled entry point for creating a rental request.
