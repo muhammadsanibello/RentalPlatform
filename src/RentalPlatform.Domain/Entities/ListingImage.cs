@@ -19,27 +19,27 @@ public class ListingImage
     {
         if (string.IsNullOrWhiteSpace(imageUrl))
         {
-            throw new DomainException("Image URL cannot be empty.");
+            throw new DomainValidationException("Image URL cannot be empty.");
         }
 
         if (displayOrder <= 0)
         {
-            throw new DomainException("Display order must be greater than zero.");
+            throw new DomainValidationException("Display order must be greater than zero.");
         }
 
         if (displayOrder > 5)
         {
-            throw new DomainException("Display order cannot exceed five.");
+            throw new DomainValidationException("Display order cannot exceed five.");
         }
 
         if (createdAt == default)
         {
-            throw new DomainException("Image creation time must be specified.");
+            throw new DomainValidationException("Image creation time must be specified.");
         }
 
         if (listingId <= 0)
         {
-            throw new DomainException("Listing Id must be greater than zero.");
+            throw new DomainValidationException("Listing Id must be greater than zero.");
         }
 
         ImageUrl = imageUrl.Trim();
