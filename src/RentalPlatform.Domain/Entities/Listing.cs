@@ -27,14 +27,14 @@ public class Listing
     {
         if ((Status is not ListingStatus.Draft) && (Status is not ListingStatus.Rejected))
         {
-            throw new DomainException("Only draft or rejected listings can be sent for review.");
+            throw new DomainConflictException("Only draft or rejected listings can be sent for review.");
         }
 
         if (Status is ListingStatus.Rejected)
         {
             if (!Modified)
             {
-                throw new DomainException("Rejected listings requires modification before resending for review.");
+                throw new DomainConflictException("Rejected listings requires modification before resending for review.");
             }
         }
 
@@ -50,7 +50,7 @@ public class Listing
     {
         if (Status is not ListingStatus.PendingReview)
         {
-            throw new DomainException("Only pending-review listings can be published.");
+            throw new DomainConflictException("Only pending-review listings can be published.");
         }
 
         Status = ListingStatus.Published;
@@ -60,7 +60,7 @@ public class Listing
     {
         if (Status is not ListingStatus.PendingReview)
         {
-            throw new DomainException("Only pending-review listings can be rejected.");
+            throw new DomainConflictException("Only pending-review listings can be rejected.");
         }
 
         Status = ListingStatus.Rejected;
@@ -70,7 +70,7 @@ public class Listing
     {
         if (Status is not ListingStatus.Published)
         {
-            throw new DomainException("Only published listings can be temporarily withdrawn.");
+            throw new DomainConflictException("Only published listings can be temporarily withdrawn.");
         }
 
         Status = ListingStatus.TemporarilyWithdrawn;
@@ -78,21 +78,21 @@ public class Listing
 
     public void WithdrawPermanently()
     {
-        if ((Status is not ListingStatus.Published) && (Status is not ListingStatus.TemporarilyWithdrawn))
+        if (Status is ListingStatus.PermanentlyWithdrawn)
         {
-            throw new DomainException("Only published or temporarily-withdrawn listings can be permanently withdrawn.");
+            throw new DomainConflictException("This listing was already permanently withdrawn.");
         }
 
         Status = ListingStatus.PermanentlyWithdrawn;
     }
 
-    // Provide a controlled way of making the temporarily-withdrawn listings publicly discoverable again,
+    // Provide a controlled way of making the temporarily-withdrawn listings publicly discoverable again
     // if no new changes are made.
     public void Republish()
     {
         if (Status is not ListingStatus.TemporarilyWithdrawn)
         {
-            throw new DomainException("Only temporarily-withdrawn listings can be republished.");
+            throw new DomainConflictException("Only temporarily-withdrawn listings can be republished.");
         }
 
         if (Modified)
@@ -106,23 +106,33 @@ public class Listing
         Status = ListingStatus.Published;
     }
 
+    public void Draft()
+    {
+        if (Status is not ListingStatus.PendingReview)
+        {
+            throw new DomainConflictException("Only pending-review listings can be reverted to draft.");
+        }
+
+        Status = ListingStatus.Draft;
+    }
+
     public void ModifyListing(string? newTitle, string? newDescription, decimal? newPrice, RentDuration? newRentDuration)
     {
         if ((Status is not ListingStatus.Draft) && (Status is not ListingStatus.Rejected) && (Status is not ListingStatus.TemporarilyWithdrawn))
         {
-            throw new DomainException("Only draft, rejected, or temporarily-withdrawn listings can be modified.");
+            throw new DomainConflictException("Only draft, rejected, or temporarily-withdrawn listings can be modified.");
         }
 
         if (newTitle is null && newDescription is null && newPrice is null && newRentDuration is null)
         {
-            throw new DomainException("There is nothing to update.");
+            throw new DomainValidationException("There is nothing to update.");
         }
 
         if (newTitle is not null)
         {
             if (string.IsNullOrWhiteSpace(newTitle))
             {
-                throw new DomainException("Title cannot be empty.");
+                throw new DomainValidationException("Title cannot be empty.");
             }
         }
 
@@ -130,7 +140,7 @@ public class Listing
         {
             if (string.IsNullOrWhiteSpace(newDescription))
             {
-                throw new DomainException("Description cannot be empty.");
+                throw new DomainValidationException("Description cannot be empty.");
             }
         }
 
@@ -138,7 +148,7 @@ public class Listing
         {
             if (newPrice <= 0)
             {
-                throw new DomainException("Listing price must be greater than zero.");
+                throw new DomainValidationException("Listing price must be greater than zero.");
             }
         }
 
@@ -146,7 +156,7 @@ public class Listing
         {
             if (!Enum.IsDefined((RentDuration)newRentDuration))
             {
-                throw new DomainException("Invalid rent duration.");
+                throw new DomainValidationException("Invalid rent duration.");
             }
         }
 
@@ -168,27 +178,27 @@ public class Listing
     {
         if (string.IsNullOrWhiteSpace(title))
         {
-            throw new DomainException("Title cannot be empty.");
+            throw new DomainValidationException("Title cannot be empty.");
         }
 
         if (price <= 0)
         {
-            throw new DomainException("Listing price must be greater than zero.");
+            throw new DomainValidationException("Listing price must be greater than zero.");
         }
 
         if (!Enum.IsDefined(rentDuration))
         {
-            throw new DomainException("Invalid rent duration.");
+            throw new DomainValidationException("Invalid rent duration.");
         }
 
         if (createdAt == default)
         {
-            throw new DomainException("Listing creation time must be specified.");
+            throw new DomainValidationException("Listing creation time must be specified.");
         }
 
         if (propertyId <= 0)
         {
-            throw new DomainException("Property Id must be greater than zero.");
+            throw new DomainValidationException("Property Id must be greater than zero.");
         }
 
         Title = title;
