@@ -11,6 +11,11 @@ using Microsoft.IdentityModel.Tokens;
 using RentalPlatform.Application.Features.ApplicationUser.Registration;
 using RentalPlatform.Application.Features.ApplicationUser.Login;
 using Microsoft.OpenApi;
+using RentalPlatform.Application.Features.Properties.CreateProperty;
+using RentalPlatform.Application.Features.Properties.DeleteProperty;
+using RentalPlatform.Application.Features.Properties.MarkPropertyAvailable;
+using RentalPlatform.Application.Features.Properties.GetPropertyDetails;
+using RentalPlatform.Application.Features.Properties.GetAllProperties;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -75,6 +80,12 @@ builder.Services.AddScoped<RoleSeeder>();
 
 builder.Services.AddScoped<RegistrationUseCase>();
 builder.Services.AddScoped<LoginUseCase>();
+
+builder.Services.AddScoped<CreatePropertyUseCase>();
+builder.Services.AddScoped<DeletePropertyUseCase>();
+builder.Services.AddScoped<MarkPropertyAvailableUseCase>();
+builder.Services.AddScoped<GetPropertyDetailsUseCase>();
+builder.Services.AddScoped<GetAllPropertiesUseCase>();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options
     =>
