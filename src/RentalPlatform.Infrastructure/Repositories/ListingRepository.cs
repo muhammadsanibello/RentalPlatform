@@ -60,4 +60,11 @@ public class ListingRepository : IListingRepository
             .FirstOrDefaultAsync(l => l.PropertyId == propertyId &&
             l.Status != ListingStatus.PermanentlyWithdrawn);
     }
+
+    public async Task<IReadOnlyCollection<Listing>> GetAllListingsAsync(int propertyId)
+    {
+        return await _dbContext.Listings
+            .Where(l => l.PropertyId == propertyId)
+            .ToListAsync();
+    }
 }
