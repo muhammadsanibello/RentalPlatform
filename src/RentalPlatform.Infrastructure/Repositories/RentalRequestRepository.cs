@@ -48,13 +48,6 @@ public class RentalRequestRepository : IRentalRequestRepository
             r.Status == RentalRequestStatus.Pending);
     }
 
-    public async Task<bool> HasApprovedRequestForListingAsync(int listingId)
-    {
-        return await _dbContext.RentalRequests
-            .AnyAsync(r => r.ListingId == listingId &&
-            r.Status == RentalRequestStatus.Approved);
-    }
-
     public async Task<IReadOnlyCollection<RentalRequest>> GetPendingOrApprovedRequestsForUserAsync(int userId)
     {
         return await _dbContext.RentalRequests
@@ -83,5 +76,12 @@ public class RentalRequestRepository : IRentalRequestRepository
             .Where(r => r.ExpiresAt <= DateTime.UtcNow &&
             r.Status == RentalRequestStatus.Pending)
             .ToListAsync();
+    }
+
+    public async Task<int> GetNumberOfApprovedRequestsForListingAsync(int listingId)
+    {
+        return await _dbContext.RentalRequests
+            .CountAsync(r => r.ListingId == listingId &&
+            r.Status == RentalRequestStatus.Approved);
     }
 }
