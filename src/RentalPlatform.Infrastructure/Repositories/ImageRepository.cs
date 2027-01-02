@@ -49,4 +49,10 @@ public class ImageRepository : IImageRepository
 
         await _dbContext.SaveChangesAsync();
     }
+
+    public async Task<int> GetNumberOfImagesAsync(int listingId)
+    {
+        return await _dbContext.ListingImages
+            .CountAsync(i => i.ListingId == listingId);
+    }
 }
