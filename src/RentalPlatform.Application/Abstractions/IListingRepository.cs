@@ -10,4 +10,5 @@ public interface IListingRepository
     Task<Listing?> GetPendingReviewOrPublishedListingAsync(int propertyId);
     Task<Listing?> GetPublishedListingAsync(int propertyId);
     Task<Listing?> GetActiveListingAsync(int propertyId);
+    Task<IReadOnlyCollection<Listing>> GetAllListingsAsync(int propertyId);
 }
