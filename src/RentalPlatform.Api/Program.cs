@@ -16,6 +16,14 @@ using RentalPlatform.Application.Features.Properties.DeleteProperty;
 using RentalPlatform.Application.Features.Properties.MarkPropertyAvailable;
 using RentalPlatform.Application.Features.Properties.GetPropertyDetails;
 using RentalPlatform.Application.Features.Properties.GetAllProperties;
+using RentalPlatform.Application.Features.PropertyListings.CreateListing;
+using RentalPlatform.Application.Features.PropertyListings.PermanentWithdrawListing;
+using RentalPlatform.Application.Features.PropertyListings.TemporaryWithdrawListing;
+using RentalPlatform.Application.Features.PropertyListings.SendForReview;
+using RentalPlatform.Application.Features.PropertyListings.RepublishListing;
+using RentalPlatform.Application.Features.PropertyListings.GetListingDetails;
+using RentalPlatform.Application.Features.PropertyListings.GetListings;
+using RentalPlatform.Application.Features.PropertyListings.UpdateListing;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -86,6 +94,15 @@ builder.Services.AddScoped<DeletePropertyUseCase>();
 builder.Services.AddScoped<MarkPropertyAvailableUseCase>();
 builder.Services.AddScoped<GetPropertyDetailsUseCase>();
 builder.Services.AddScoped<GetAllPropertiesUseCase>();
+
+builder.Services.AddScoped<CreateListingUseCase>();
+builder.Services.AddScoped<PermanentWithdrawListingUseCase>();
+builder.Services.AddScoped<TemporaryWithdrawListingUseCase>();
+builder.Services.AddScoped<SendForReviewUseCase>();
+builder.Services.AddScoped<UpdateListingUseCase>();
+builder.Services.AddScoped<RepublishListingUseCase>();
+builder.Services.AddScoped<GetListingDetailsUseCase>();
+builder.Services.AddScoped<GetListingsUseCase>();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options
     =>
