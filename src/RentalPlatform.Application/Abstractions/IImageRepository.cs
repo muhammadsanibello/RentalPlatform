@@ -1,5 +1,4 @@
 ﻿using RentalPlatform.Domain.Entities;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace RentalPlatform.Application.Abstractions;
 
@@ -10,4 +9,5 @@ public interface IImageRepository
     Task<bool> HasPrimaryImageAsync(int listingId);
     Task<ListingImage?> GetImageAsync(int imageId);
     Task DeleteAsync(ListingImage image);
+    Task<int> GetNumberOfImagesAsync(int listingId);
 }
